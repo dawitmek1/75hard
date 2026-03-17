@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <title>75 Hard</title>
+  <style>
+    :root {
+      --bg: #0a0d14;
+      --bg-2: #0f1420;
+      --panel: rgba(255,255,255,0.04);
+      --panel-2: rgba(255,255,255,0.06);
+      --line: rgba(255,255,255,0.08);
+      --text: #f4f7ff;
+      --muted: #9aa4bb;
+      --accent: #8b5cf6;
+      --accent-2: #22c55e;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --radius: 22px;
+      --nav-h: 74px;
+      --shadow: 0 18px 60px rgba(0,0,0,.35);
+    }
+
+    body.light {
+      --bg: #f3f5fb;
+      --bg-2: #ffffff;
+      --panel: rgba(15,23,42,0.04);
+      --panel-2: rgba(15,23,42,0.06);
+      --line: rgba(15,23,42,0.08);
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #6d28d9;
+      --accent-2: #16a34a;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --shadow: 0 18px 50px rgba(15,23,42,.08);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--text); font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    body {
+      background:
+        radial-gradient(circle at top left, rgba(139,92,246,.16), transparent 28%),
+        radial-gradient(circle at bottom right, rgba(34,197,94,.10), transparent 28%),
+        linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 100%);
+      overflow-x: hidden;
+    }
+
+    .app {
+      min-height: 100dvh;
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      position: relative;
+      padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 18px);
+    }
+
+    .screen {
+      display: none;
+      padding: calc(18px + env(safe-area-inset-top)) 16px 20px;
+      animation: fade .2s ease;
+    }
+    .screen.active { display: block; }
+    @keyframes fade { from { opacity: 0; transform: translateY(8px);} to {opacity: 1; transform: translateY(0);} }
+
+    h1,h2,h3,p { margin: 0; }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: grid;
+      gap: 4px;
+    }
+    .eyebrow {
+      font-size: 11px;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .title {
+      font-size: 28px;
+      line-height: 1.04;
+      letter-spacing: -.05em;
+      font-weight: 800;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.45;
+      margin-top: 10px;
+      max-width: 30ch;
+    }
+
+    .top-actions { display: flex; gap: 10px; }
+
+    .icon-btn, .chip-btn, .nav-btn, button, input, textarea {
+      font: inherit;
+    }
+
+    .icon-btn {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--text);
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+    }
+
+    .card {
+      background: linear-gradient(180deg, var(--panel-2), var(--panel));
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+      margin-bottom: 14px;
+    }
+
+    .hero-card {
+      padding: 18px;
+      background:
+        radial-gradient(circle at top right, rgba(139,92,246,.22), transparent 34%),
+        linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+    }
+
+    .row, .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .metric {
+      display: grid;
+      gap: 6px;
+    }
+    .metric-value {
+      font-size: 34px;
+      font-weight: 800;
+      letter-spacing: -.05em;
+    }
+    .muted { color: var(--muted); }
+    .small { font-size: 12px; color: var(--muted); }
+
+    .badge {
+      padding: 9px 12px;
+      border-radius: 999px;
+      background: rgba(139,92,246,.12);
+      color: var(--text);
+      border: 1px solid rgba(139,92,246,.26);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .progress-wrap {
+      margin-top: 14px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .progress-track {
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.06);
+      overflow: hidden;
+      border: 1px solid var(--line);
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width .22s ease;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat {
+      padding: 14px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      min-height: 88px;
+    }
+    .stat .label { color: var(--muted); font-size: 12px; margin-bottom: 10px; }
+    .stat .value { font-size: 24px; font-weight: 800; letter-spacing: -.04em; }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 750;
+      letter-spacing: -.02em;
+    }
+
+    .task-list, .log-list, .profile-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .task-item, .log-item, .profile-item {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.03);
+    }
+
+    .task-main, .log-main {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .check {
+      width: 26px;
+      height: 26px;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.03);
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      cursor: pointer;
+      font-size: 14px;
+      color: transparent;
+      transition: all .18s ease;
+    }
+    .task-item.done .check {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: white;
+      border-color: transparent;
+    }
+    .task-item.done .task-name { text-decoration: line-through; opacity: .72; }
+
+    .task-name, .log-name, .profile-name {
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+    .task-sub, .log-sub, .profile-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+
+    .score {
+      min-width: 54px;
+      text-align: center;
+      padding: 9px 10px;
+      border-radius: 14px;
+      font-size: 12px;
+      font-weight: 800;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.04);
+    }
+    .score.good { color: #86efac; background: rgba(34,197,94,.12); }
+    .score.bad { color: #fda4af; background: rgba(239,68,68,.12); }
+
+    .chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+    .chip-btn {
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.04);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 10px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .roadmap-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .roadmap {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+
+    .day-cell {
+      aspect-ratio: 1 / 1;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.03);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      position: relative;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .day-cell.current { outline: 2px solid rgba(139,92,246,.7); outline-offset: 0; }
+    .day-cell.complete { background: rgba(34,197,94,.14); }
+    .day-cell.missed { background: rgba(239,68,68,.14); }
+    .day-cell.empty { opacity: .72; }
+    .day-dot {
+      position: absolute;
+      bottom: 7px;
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: currentColor;
+      opacity: .85;
+    }
+
+    .journal {
+      width: 100%;
+      min-height: 148px;
+      resize: vertical;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.04);
+      color: var(--text);
+      padding: 14px;
+      border-radius: 18px;
+      outline: none;
+      line-height: 1.55;
+    }
+
+    .field, .field-grid {
+      display: grid;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .field-grid { grid-template-columns: 1fr 1fr; }
+
+    .input, .select {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.04);
+      color: var(--text);
+      border-radius: 16px;
+      padding: 13px 14px;
+      outline: none;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 18px;
+      padding: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform .15s ease, opacity .15s ease;
+    }
+    .btn:active { transform: scale(.985); }
+    .btn-primary {
+      color: white;
+      background: linear-gradient(135deg, var(--accent), #7c3aed 55%, var(--accent-2) 140%);
+      box-shadow: 0 14px 36px rgba(139,92,246,.28);
+    }
+    .btn-secondary {
+      color: var(--text);
+      background: rgba(255,255,255,.05);
+      border: 1px solid var(--line);
+    }
+    .btn-danger {
+      color: white;
+      background: linear-gradient(135deg, #ef4444, #f97316);
+    }
+
+    .empty {
+      padding: 18px;
+      border-radius: 18px;
+      border: 1px dashed var(--line);
+      color: var(--muted);
+      text-align: center;
+      background: rgba(255,255,255,.02);
+      margin-top: 14px;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      background: rgba(9,13,20,.92);
+      border-top: 1px solid var(--line);
+      backdrop-filter: blur(18px);
+      padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+    }
+    body.light .bottom-nav { background: rgba(255,255,255,.92); }
+
+    .bottom-nav-inner {
+      max-width: 480px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .nav-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      border-radius: 16px;
+      padding: 8px 4px 10px;
+      display: grid;
+      justify-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .nav-btn.active {
+      color: var(--text);
+      background: rgba(255,255,255,.04);
+    }
+    .nav-icon {
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      font-size: 17px;
+      font-weight: 700;
+    }
+    .nav-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .01em;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2,6,12,.56);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+      z-index: 40;
+      backdrop-filter: blur(8px);
+    }
+    .modal-backdrop.show { display: flex; }
+
+    .modal {
+      width: min(480px, 100%);
+      max-height: 88dvh;
+      overflow: auto;
+      border-radius: 24px;
+      background: linear-gradient(180deg, rgba(14,19,28,.98), rgba(9,12,19,.98));
+      border: 1px solid var(--line);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    body.light .modal {
+      background: linear-gradient(180deg, rgba(255,255,255,.98), rgba(247,250,255,.98));
+    }
+
+    .modal-close {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.04);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    @media (min-width: 768px) {
+      .app { box-shadow: var(--shadow); }
+      body { padding-bottom: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <section class="screen active" id="screen-home">
+      <div class="topbar">
+        <div class="brand">
+          <div class="eyebrow">75 Hard</div>
+          <div class="title">Stay on track.</div>
+        </div>
+        <div class="top-actions">
+          <button class="icon-btn" id="themeToggle" aria-label="Toggle theme">◐</button>
+        </div>
+      </div>
+
+      <div class="card hero-card">
+        <div class="row">
+          <div>
+            <div class="section-title">Day <span id="heroDay">1</span> of 75</div>
+            <p class="subtitle">A focused daily system for finishing the challenge without clutter or noise.</p>
+          </div>
+          <div class="badge" id="heroBadge">0%</div>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-track"><div class="progress-fill" id="heroProgress"></div></div>
+          <div class="row small"><span id="heroProgressText">0 of 75 days complete</span><span id="heroStreak">0 day streak</span></div>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat"><div class="label">Tasks</div><div class="value" id="statTasks">0/6</div></div>
+        <div class="stat"><div class="label">Water</div><div class="value" id="statWater">0L</div></div>
+        <div class="stat"><div class="label">Pages</div><div class="value" id="statPages">0</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="section-title">Today</div>
+            <div class="small">Tap to complete each requirement</div>
+          </div>
+          <div class="badge" id="todayBadge">In progress</div>
+        </div>
+        <div class="task-list" id="taskList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="section-title">Quick actions</div>
+            <div class="small">Fast updates without opening forms</div>
+          </div>
+        </div>
+        <div class="chips">
+          <button class="chip-btn" data-add-water="0.5">+ 0.5L water</button>
+          <button class="chip-btn" data-add-water="1">+ 1L water</button>
+          <button class="chip-btn" data-add-pages="10">+ 10 pages</button>
+          <button class="chip-btn" id="openLogModal">Add note</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-roadmap">
+      <div class="topbar">
+        <div class="brand">
+          <div class="eyebrow">Progress</div>
+          <div class="title">75-day roadmap.</div>
+        </div>
+        <div class="top-actions">
+          <button class="icon-btn" id="jumpToday">↺</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="roadmap-head">
+          <div>
+            <div class="section-title">Your challenge</div>
+            <div class="small">Green means completed. Red means failed day. Gray means upcoming.</div>
+          </div>
+          <div class="badge" id="roadmapBadge">0/75</div>
+        </div>
+        <div class="roadmap" id="roadmapGrid"></div>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-journal">
+      <div class="topbar">
+        <div class="brand">
+          <div class="eyebrow">Journal</div>
+          <div class="title">Review the day.</div>
+        </div>
+        <div class="top-actions">
+          <button class="icon-btn" id="clearJournal">⌫</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="section-title">Today’s entry</div>
+            <div class="small" id="journalDateLabel">Today</div>
+          </div>
+        </div>
+        <textarea class="journal" id="journalInput" placeholder="How did the day feel? What almost broke your consistency? What helped you stay disciplined?"></textarea>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="saveJournal">Save journal</button>
+          <button class="btn btn-secondary" id="openLogModal2">Add checkpoint</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="section-title">Today’s checkpoints</div>
+            <div class="small">Notes and updates you saved</div>
+          </div>
+        </div>
+        <div class="log-list" id="logList"></div>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-profile">
+      <div class="topbar">
+        <div class="brand">
+          <div class="eyebrow">Profile</div>
+          <div class="title">Settings and setup.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="metric">
+          <div class="small">Challenge progress</div>
+          <div class="metric-value" id="profilePercent">0%</div>
+          <div class="muted" id="profileMeta">Day 1 • 0 completed days</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">Challenge settings</div>
+        <div class="field-grid">
+          <div class="field">
+            <label class="small">Start date</label>
+            <input type="date" class="input" id="startDateInput" />
+          </div>
+          <div class="field">
+            <label class="small">Theme</label>
+            <select class="select" id="themeSelect">
+              <option value="dark">Dark</option>
+              <option value="light">Light</option>
+            </select>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="saveSettings">Save settings</button>
+          <button class="btn btn-danger" id="resetAll">Reset app</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">What this tracks</div>
+        <div class="profile-list">
+          <div class="profile-item">
+            <div>
+              <div class="profile-name">Workout 1</div>
+              <div class="profile-sub">One daily workout</div>
+            </div>
+          </div>
+          <div class="profile-item">
+            <div>
+              <div class="profile-name">Workout 2 / Outdoor</div>
+              <div class="profile-sub">Second workout and outdoor requirement</div>
+            </div>
+          </div>
+          <div class="profile-item">
+            <div>
+              <div class="profile-name">Diet, water, reading</div>
+              <div class="profile-sub">Core consistency rules with progress tracking</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <button class="nav-btn active" data-target="screen-home">
+        <div class="nav-icon">⌂</div>
+        <div class="nav-label">Home</div>
+      </button>
+      <button class="nav-btn" data-target="screen-roadmap">
+        <div class="nav-icon">▦</div>
+        <div class="nav-label">Roadmap</div>
+      </button>
+      <button class="nav-btn" data-target="screen-journal">
+        <div class="nav-icon">✎</div>
+        <div class="nav-label">Journal</div>
+      </button>
+      <button class="nav-btn" data-target="screen-profile">
+        <div class="nav-icon">⚙</div>
+        <div class="nav-label">Profile</div>
+      </button>
+    </div>
+  </nav>
+
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <div class="card-head" style="margin-bottom: 8px;">
+        <div>
+          <div class="eyebrow" style="margin-bottom: 6px;">Checkpoint</div>
+          <div class="title" style="font-size: 24px;">Add a note</div>
+        </div>
+        <button class="modal-close" id="closeModal">✕</button>
+      </div>
+      <div class="field-grid">
+        <div class="field">
+          <label class="small">Type</label>
+          <select class="select" id="logType">
+            <option value="Win">Win</option>
+            <option value="Struggle">Struggle</option>
+            <option value="Note">Note</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="small">Date</label>
+          <input type="date" class="input" id="logDate" />
+        </div>
+      </div>
+      <div class="field">
+        <label class="small">Title</label>
+        <input class="input" id="logTitle" placeholder="Morning workout done, almost skipped reading..." />
+      </div>
+      <div class="field">
+        <label class="small">Details</label>
+        <textarea class="journal" id="logDetails" style="min-height: 110px;" placeholder="Anything useful you want to remember about today."></textarea>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="saveLog">Save note</button>
+        <button class="btn btn-secondary" id="cancelLog">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="dayModalBackdrop">
+    <div class="modal">
+      <div class="card-head" style="margin-bottom: 8px;">
+        <div>
+          <div class="eyebrow" style="margin-bottom: 6px;">Day details</div>
+          <div class="title" style="font-size: 24px;" id="dayModalTitle">Day 1</div>
+        </div>
+        <button class="modal-close" id="closeDayModal">✕</button>
+      </div>
+      <div class="card" style="margin-bottom: 12px;">
+        <div class="row">
+          <div>
+            <div class="section-title">Status</div>
+            <div class="small" id="dayModalStatus">In progress</div>
+          </div>
+          <div class="badge" id="dayModalBadge">0/6</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="section-title">Saved notes</div>
+        <div class="log-list" id="dayModalLogs"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'hard75_app_like_v1';
+    const TASKS = [
+      { id: 'workout1', name: 'Workout 1', sub: 'First workout completed' },
+      { id: 'workout2', name: 'Workout 2', sub: 'Second workout completed' },
+      { id: 'outdoor', name: 'Outdoor workout', sub: 'At least 45 minutes outside' },
+      { id: 'diet', name: 'Follow diet', sub: 'Stayed fully on plan' },
+      { id: 'water', name: 'Drink water', sub: 'Target: 3.8L / 1 gallon' },
+      { id: 'reading', name: 'Read 10 pages', sub: 'Non-fiction or growth reading' }
+    ];
+
+    function keyForDate(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function parseDateKey(key) {
+      return new Date(key + 'T12:00:00');
+    }
+
+    function todayKey() { return keyForDate(new Date()); }
+
+    function daysBetween(startKey, endKey) {
+      const a = parseDateKey(startKey);
+      const b = parseDateKey(endKey);
+      const diff = b - a;
+      return Math.floor(diff / 86400000);
+    }
+
+    function defaultState() {
+      const today = todayKey();
+      const start = today;
+      return {
+        settings: { theme: 'dark', startDate: start },
+        days: {
+          [today]: {
+            tasks: { workout1: false, workout2: false, outdoor: false, diet: false, water: false, reading: false },
+            waterLiters: 0,
+            pagesRead: 0,
+            journal: '',
+            logs: []
+          }
+        }
+      };
+    }
+
+    function loadState() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return defaultState();
+      try { return JSON.parse(raw); } catch { return defaultState(); }
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function ensureDay(key) {
+      if (!state.days[key]) {
+        state.days[key] = {
+          tasks: { workout1: false, workout2: false, outdoor: false, diet: false, water: false, reading: false },
+          waterLiters: 0,
+          pagesRead: 0,
+          journal: '',
+          logs: []
+        };
+      }
+      return state.days[key];
+    }
+
+    function currentDayNumber() {
+      return Math.min(75, Math.max(1, daysBetween(state.settings.startDate, todayKey()) + 1));
+    }
+
+    function completionCount(day) {
+      return Object.values(day.tasks).filter(Boolean).length;
+    }
+
+    function isDayComplete(key) {
+      const day = ensureDay(key);
+      return completionCount(day) === TASKS.length;
+    }
+
+    function isPast(key) {
+      return daysBetween(key, todayKey()) > 0;
+    }
+
+    function completedDaysCount() {
+      let count = 0;
+      for (let i = 0; i < 75; i++) {
+        const d = parseDateKey(state.settings.startDate);
+        d.setDate(d.getDate() + i);
+        const key = keyForDate(d);
+        if (isDayComplete(key)) count++;
+      }
+      return count;
+    }
+
+    function currentStreak() {
+      let streak = 0;
+      for (let i = 0; i < 75; i++) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        const key = keyForDate(d);
+        if (isDayComplete(key)) streak++;
+        else break;
+      }
+      return streak;
+    }
+
+    function statusLabel(key) {
+      if (isDayComplete(key)) return 'Completed';
+      if (key === todayKey()) return 'In progress';
+      if (isPast(key)) return 'Missed';
+      return 'Upcoming';
+    }
+
+    const els = {
+      screens: Array.from(document.querySelectorAll('.screen')),
+      navBtns: Array.from(document.querySelectorAll('.nav-btn')),
+      themeToggle: document.getElementById('themeToggle'),
+      themeSelect: document.getElementById('themeSelect'),
+      heroDay: document.getElementById('heroDay'),
+      heroBadge: document.getElementById('heroBadge'),
+      heroProgress: document.getElementById('heroProgress'),
+      heroProgressText: document.getElementById('heroProgressText'),
+      heroStreak: document.getElementById('heroStreak'),
+      statTasks: document.getElementById('statTasks'),
+      statWater: document.getElementById('statWater'),
+      statPages: document.getElementById('statPages'),
+      todayBadge: document.getElementById('todayBadge'),
+      taskList: document.getElementById('taskList'),
+      roadmapBadge: document.getElementById('roadmapBadge'),
+      roadmapGrid: document.getElementById('roadmapGrid'),
+      journalInput: document.getElementById('journalInput'),
+      journalDateLabel: document.getElementById('journalDateLabel'),
+      logList: document.getElementById('logList'),
+      profilePercent: document.getElementById('profilePercent'),
+      profileMeta: document.getElementById('profileMeta'),
+      startDateInput: document.getElementById('startDateInput'),
+      saveSettings: document.getElementById('saveSettings'),
+      resetAll: document.getElementById('resetAll'),
+      saveJournal: document.getElementById('saveJournal'),
+      clearJournal: document.getElementById('clearJournal'),
+      openLogModal: document.getElementById('openLogModal'),
+      openLogModal2: document.getElementById('openLogModal2'),
+      modalBackdrop: document.getElementById('modalBackdrop'),
+      closeModal: document.getElementById('closeModal'),
+      cancelLog: document.getElementById('cancelLog'),
+      saveLog: document.getElementById('saveLog'),
+      logType: document.getElementById('logType'),
+      logDate: document.getElementById('logDate'),
+      logTitle: document.getElementById('logTitle'),
+      logDetails: document.getElementById('logDetails'),
+      jumpToday: document.getElementById('jumpToday'),
+      dayModalBackdrop: document.getElementById('dayModalBackdrop'),
+      closeDayModal: document.getElementById('closeDayModal'),
+      dayModalTitle: document.getElementById('dayModalTitle'),
+      dayModalStatus: document.getElementById('dayModalStatus'),
+      dayModalBadge: document.getElementById('dayModalBadge'),
+      dayModalLogs: document.getElementById('dayModalLogs')
+    };
+
+    function applyTheme() {
+      document.body.classList.toggle('light', state.settings.theme === 'light');
+      els.themeSelect.value = state.settings.theme;
+    }
+
+    function renderHome() {
+      const key = todayKey();
+      const day = ensureDay(key);
+      const dayNum = currentDayNumber();
+      const completed = completedDaysCount();
+      const percent = Math.round((completed / 75) * 100);
+
+      els.heroDay.textContent = dayNum;
+      els.heroBadge.textContent = `${percent}%`;
+      els.heroProgress.style.width = `${percent}%`;
+      els.heroProgressText.textContent = `${completed} of 75 days complete`;
+      els.heroStreak.textContent = `${currentStreak()} day streak`;
+      els.statTasks.textContent = `${completionCount(day)}/6`;
+      els.statWater.textContent = `${day.waterLiters.toFixed(day.waterLiters % 1 ? 1 : 0)}L`;
+      els.statPages.textContent = day.pagesRead;
+      els.todayBadge.textContent = statusLabel(key);
+
+      els.taskList.innerHTML = '';
+      TASKS.forEach(task => {
+        const done = !!day.tasks[task.id];
+        const item = document.createElement('div');
+        item.className = `task-item ${done ? 'done' : ''}`;
+
+        let rightText = '';
+        if (task.id === 'water') rightText = `${day.waterLiters.toFixed(day.waterLiters % 1 ? 1 : 0)}L`;
+        else if (task.id === 'reading') rightText = `${day.pagesRead}p`;
+        else rightText = done ? 'Done' : 'Tap';
+
+        item.innerHTML = `
+          <div class="task-main">
+            <button class="check" data-task-id="${task.id}">✓</button>
+            <div>
+              <div class="task-name">${task.name}</div>
+              <div class="task-sub">${task.sub}</div>
+            </div>
+          </div>
+          <div class="score ${done ? 'good' : ''}">${rightText}</div>
+        `;
+
+        item.querySelector('.check').addEventListener('click', () => toggleTask(task.id));
+        item.addEventListener('click', (e) => {
+          if (e.target.closest('.check')) return;
+          toggleTask(task.id);
+        });
+        els.taskList.appendChild(item);
+      });
+    }
+
+    function renderRoadmap() {
+      const completed = completedDaysCount();
+      els.roadmapBadge.textContent = `${completed}/75`;
+      els.roadmapGrid.innerHTML = '';
+      for (let i = 0; i < 75; i++) {
+        const d = parseDateKey(state.settings.startDate);
+        d.setDate(d.getDate() + i);
+        const key = keyForDate(d);
+        const cell = document.createElement('button');
+        let cls = 'day-cell';
+        if (key === todayKey()) cls += ' current';
+        if (isDayComplete(key)) cls += ' complete';
+        else if (isPast(key)) cls += ' missed';
+        else if (daysBetween(todayKey(), key) < 0) cls += ' empty';
+        cell.className = cls;
+        const hasLogs = ensureDay(key).logs.length > 0 || ensureDay(key).journal;
+        cell.innerHTML = `<span>${i + 1}</span>${hasLogs ? '<span class="day-dot"></span>' : ''}`;
+        cell.addEventListener('click', () => openDayModal(key, i + 1));
+        els.roadmapGrid.appendChild(cell);
+      }
+    }
+
+    function renderJournal() {
+      const key = todayKey();
+      const day = ensureDay(key);
+      els.journalInput.value = day.journal || '';
+      els.journalDateLabel.textContent = parseDateKey(key).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+      els.logList.innerHTML = '';
+      if (!day.logs.length) {
+        els.logList.innerHTML = '<div class="empty">No checkpoints saved yet today.</div>';
+        return;
+      }
+      day.logs.slice().reverse().forEach(log => {
+        const div = document.createElement('div');
+        div.className = 'log-item';
+        div.innerHTML = `
+          <div class="log-main">
+            <div>
+              <div class="log-name">${log.title}</div>
+              <div class="log-sub">${log.type} • ${log.details || 'No extra details'}</div>
+            </div>
+          </div>
+          <div class="score">${log.type}</div>
+        `;
+        els.logList.appendChild(div);
+      });
+    }
+
+    function renderProfile() {
+      const completed = completedDaysCount();
+      const percent = Math.round((completed / 75) * 100);
+      els.profilePercent.textContent = `${percent}%`;
+      els.profileMeta.textContent = `Day ${currentDayNumber()} • ${completed} completed days`;
+      els.startDateInput.value = state.settings.startDate;
+    }
+
+    function render() {
+      applyTheme();
+      renderHome();
+      renderRoadmap();
+      renderJournal();
+      renderProfile();
+      saveState();
+    }
+
+    function toggleTask(id) {
+      const day = ensureDay(todayKey());
+      if (id === 'water') {
+        day.tasks.water = !day.tasks.water;
+        if (day.tasks.water && day.waterLiters < 3.8) day.waterLiters = 3.8;
+      } else if (id === 'reading') {
+        day.tasks.reading = !day.tasks.reading;
+        if (day.tasks.reading && day.pagesRead < 10) day.pagesRead = 10;
+      } else {
+        day.tasks[id] = !day.tasks[id];
+      }
+      render();
+    }
+
+    function addWater(amount) {
+      const day = ensureDay(todayKey());
+      day.waterLiters = Math.min(6, Math.round((day.waterLiters + amount) * 10) / 10);
+      day.tasks.water = day.waterLiters >= 3.8;
+      render();
+    }
+
+    function addPages(amount) {
+      const day = ensureDay(todayKey());
+      day.pagesRead += amount;
+      day.tasks.reading = day.pagesRead >= 10;
+      render();
+    }
+
+    function openModal() {
+      els.logDate.value = todayKey();
+      els.logTitle.value = '';
+      els.logDetails.value = '';
+      els.logType.value = 'Win';
+      els.modalBackdrop.classList.add('show');
+    }
+
+    function closeModal() {
+      els.modalBackdrop.classList.remove('show');
+    }
+
+    function saveLog() {
+      const date = els.logDate.value || todayKey();
+      const title = els.logTitle.value.trim();
+      if (!title) {
+        alert('Add a title first.');
+        return;
+      }
+      const day = ensureDay(date);
+      day.logs.push({
+        id: Date.now().toString(36),
+        type: els.logType.value,
+        title,
+        details: els.logDetails.value.trim()
+      });
+      closeModal();
+      render();
+      if (date === todayKey()) showScreen('screen-journal');
+    }
+
+    function openDayModal(key, num) {
+      const day = ensureDay(key);
+      els.dayModalTitle.textContent = `Day ${num}`;
+      els.dayModalStatus.textContent = `${statusLabel(key)} • ${parseDateKey(key).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}`;
+      els.dayModalBadge.textContent = `${completionCount(day)}/6`;
+      els.dayModalLogs.innerHTML = '';
+      if (!day.logs.length && !day.journal) {
+        els.dayModalLogs.innerHTML = '<div class="empty">No saved notes for this day.</div>';
+      } else {
+        if (day.journal) {
+          const journalCard = document.createElement('div');
+          journalCard.className = 'log-item';
+          journalCard.innerHTML = `<div class="log-main"><div><div class="log-name">Journal</div><div class="log-sub">${day.journal}</div></div></div><div class="score">Text</div>`;
+          els.dayModalLogs.appendChild(journalCard);
+        }
+        day.logs.forEach(log => {
+          const div = document.createElement('div');
+          div.className = 'log-item';
+          div.innerHTML = `<div class="log-main"><div><div class="log-name">${log.title}</div><div class="log-sub">${log.type} • ${log.details || 'No extra details'}</div></div></div><div class="score">${log.type}</div>`;
+          els.dayModalLogs.appendChild(div);
+        });
+      }
+      els.dayModalBackdrop.classList.add('show');
+    }
+
+    function closeDayModal() {
+      els.dayModalBackdrop.classList.remove('show');
+    }
+
+    function showScreen(id) {
+      els.screens.forEach(s => s.classList.toggle('active', s.id === id));
+      els.navBtns.forEach(btn => btn.classList.toggle('active', btn.dataset.target === id));
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    els.navBtns.forEach(btn => btn.addEventListener('click', () => showScreen(btn.dataset.target)));
+    els.themeToggle.addEventListener('click', () => {
+      state.settings.theme = state.settings.theme === 'dark' ? 'light' : 'dark';
+      render();
+    });
+    els.themeSelect.addEventListener('change', () => {
+      state.settings.theme = els.themeSelect.value;
+      render();
+    });
+    els.saveSettings.addEventListener('click', () => {
+      state.settings.startDate = els.startDateInput.value || todayKey();
+      state.settings.theme = els.themeSelect.value;
+      render();
+    });
+    els.resetAll.addEventListener('click', () => {
+      if (!confirm('Reset all local data for this app?')) return;
+      state = defaultState();
+      render();
+    });
+    els.saveJournal.addEventListener('click', () => {
+      ensureDay(todayKey()).journal = els.journalInput.value.trim();
+      render();
+    });
+    els.clearJournal.addEventListener('click', () => {
+      ensureDay(todayKey()).journal = '';
+      render();
+    });
+    els.openLogModal.addEventListener('click', openModal);
+    els.openLogModal2.addEventListener('click', openModal);
+    els.closeModal.addEventListener('click', closeModal);
+    els.cancelLog.addEventListener('click', closeModal);
+    els.saveLog.addEventListener('click', saveLog);
+    els.modalBackdrop.addEventListener('click', e => { if (e.target === els.modalBackdrop) closeModal(); });
+    els.closeDayModal.addEventListener('click', closeDayModal);
+    els.dayModalBackdrop.addEventListener('click', e => { if (e.target === els.dayModalBackdrop) closeDayModal(); });
+    els.jumpToday.addEventListener('click', () => openDayModal(todayKey(), currentDayNumber()));
+
+    document.querySelectorAll('[data-add-water]').forEach(btn => {
+      btn.addEventListener('click', () => addWater(Number(btn.dataset.addWater)));
+    });
+    document.querySelectorAll('[data-add-pages]').forEach(btn => {
+      btn.addEventListener('click', () => addPages(Number(btn.dataset.addPages)));
+    });
+
+    render();
+  </script>
+</body>
+</html>
